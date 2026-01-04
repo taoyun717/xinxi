@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>现代化网页游戏开发指南 - 星空防御战</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --accent-color: #00cec9;
+            --danger-color: #ff7675;
+            --success-color: #55efc4;
+            --dark-bg: #0f0f23;
+            --card-bg: #1a1a2e;
+            --text-color: #e2e2f2;
+            --border-color: #2d2d4a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(108, 92, 231, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 206, 201, 0.1) 0%, transparent 20%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        /* 头部样式 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(26, 26, 46, 0.95) 100%);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            background: rgba(0, 206, 201, 0.1);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-text h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+        }
+        
+        .logo-text p {
+            color: var(--secondary-color);
+            font-size: 0.95rem;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 左侧面板 */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        /* 卡片通用样式 */
+        .card {
+            background: rgba(26, 26, 46, 0.9);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            color: var(--text-color);
+        }
+        
+        .card-title i {
+            color: var(--accent-color);
+        }
+        
+        /* 步骤导航 */
+        .steps-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .step-btn {
+            padding: 10px 18px;
+            background: rgba(45, 45, 74, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        
+        .step-btn:hover {
+            background: rgba(108, 92, 231, 0.2);
+            border-color: var(--primary-color);
+        }
+        
+        .step-btn.active {
+            background: rgba(108, 92, 231, 0.3);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .step-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .step-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+        
+        .step-list li {
+            margin-bottom: 18px;
+            padding-left: 35px;
+            position: relative;
+        }
+        
+        .step-list li:before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--primary-color);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 26px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        /* 游戏容器 */
+        .game-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            height: 500px;
+        }
+        
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* 游戏UI覆盖层 */
+        .game-ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+        
+        .stat-box {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            padding: 15px 20px;
+            min-width: 120px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            pointer-events: auto;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            margin-top: 5px;
+        }
+        
+        .game-controls-bottom {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            pointer-events: auto;
+        }
+        
+        .game-btn {
+            padding: 15px 30px;
+            background: rgba(108, 92, 231, 0.9);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+        }
+        
+        .game-btn:hover {
+            background: rgba(108, 92, 231, 1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+        }
+        
+        .game-btn.secondary {
+            background: rgba(45, 45, 74, 0.9);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-btn.secondary:hover {
+            background: rgba(65, 65, 100, 0.9);
+        }
+        
+        /* 技术要点面板 */
+        .tech-panel {
+            margin-top: 25px;
+        }
+        
+        .tech-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .tech-tab {
+            padding: 15px 25px;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-size: 1rem;
+            cursor: pointer;
+            position: relative;
+            white-space: nowrap;
+        }
+        
+        .tech-tab:hover {
+            color: var(--accent-color);
+        }
+        
+        .tech-tab.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .tech-tab.active:after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-color);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .tech-content {
+            display: none;
+        }
+        
+        .tech-content.active {
+            display: block;
+        }
+        
+        .tech-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(45, 45, 74, 0.3);
+            transition: background 0.3s ease;
+        }
+        
+        .tech-item:hover {
+            background: rgba(45, 45, 74, 0.5);
+        }
+        
+        .tech-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(108, 92, 231, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .tech-details h4 {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+        }
+        
+        .tech-details p {
+            color: var(--text-color);
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        /* 控制说明 */
+        .controls-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(45, 45, 74, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+        
+        .key {
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--accent-color);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            border: 1px solid var(--border-color);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .game-stats {
+                flex-direction: column;
+                gap: 15px;
+                align-items: center;
+            }
+            
+            .stat-box {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .game-controls-bottom {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .controls-info {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        /* 游戏结束覆盖层 */
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none;
+            pointer-events: auto;
+        }
+        
+        .overlay-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+            background: rgba(26, 26, 46, 0.95);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .overlay-content h2 {
+            font-size: 3rem;
+            color: var(--danger-color);
+            margin-bottom: 20px;
+        }
+        
+        .overlay-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: var(--text-color);
+        }
+        
+        .overlay-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .overlay-stat {
+            background: rgba(45, 45, 74, 0.5);
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .overlay-stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        .overlay-stat-label {
+            font-size: 1rem;
+            color: var(--secondary-color);
+            margin-top: 5px;
+        }
+        
+        /* 游戏说明 */
+        .instructions {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(45, 45, 74, 0.3);
+            border-radius: 15px;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .instructions h4 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-gamepad"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>网页游戏开发指南</h1>
+                    <p>星空防御战 - 现代化网页游戏开发示例</p>
+                </div>
+            </div>
+            
+            <div class="header-info">
+                <div class="info-item">
+                    <i class="fas fa-code" style="color: var(--accent-color); margin-right: 8px;"></i>
+                    <span>HTML5 + CSS3 + JavaScript</span>
+                </div>
+            </div>
+        </header>
+        
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 左侧面板 -->
+            <div class="left-panel">
+                <!-- 游戏制作步骤 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list-ol"></i>
+                            <h2>游戏制作步骤</h2>
+                        </div>
+                        <span class="step-counter">8个步骤</span>
+                    </div>
+                    
+                    <div class="steps-nav">
+                        <button class="step-btn active" data-step="1">1. 概念设计</button>
+                        <button class="step-btn" data-step="2">2. 技术选型</button>
+                        <button class="step-btn" data-step="3">3. 架构设计</button>
+                        <button class="step-btn" data-step="4">4. 资源准备</button>
+                        <button class="step-btn" data-step="5">5. 核心功能</button>
+                        <button class="step-btn" data-step="6">6. UI/UX设计</button>
+                        <button class="step-btn" data-step="7">7. 测试优化</button>
+                        <button class="step-btn" data-step="8">8. 部署发布</button>
+                    </div>
+                    
+                    <div class="step-content active" id="step-1">
+                        <ul class="step-list">
+                            <li><strong>确定游戏类型</strong>：选择游戏类型（如射击、策略、角色扮演等），本游戏为太空防御射击游戏。</li>
+                            <li><strong>核心玩法设计</strong>：设计游戏的核心机制，包括控制方式、目标、得分系统等。</li>
+                            <li><strong>视觉风格设定</strong>：确定游戏的整体视觉风格、色彩方案和UI设计方向。</li>
+                            <li><strong>故事背景</strong>：为游戏创建简单的背景故事，增加玩家的沉浸感。</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="step-content" id="step-2">
+                        <ul class="step-list">
+                            <li><strong>渲染技术</strong>：选择HTML5 Canvas作为2D渲染引擎，性能优秀且跨平台兼容。</li>
+                            <li><strong>开发语言</strong>：使用原生JavaScript进行开发，无需外部库依赖。</li>
+                            <li><strong>音频处理</strong>：使用Web Audio API处理游戏音效和背景音乐。</li>
+                            <li><strong>响应式设计</strong>：采用CSS3媒体查询确保游戏在不同设备上良好显示。</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="step-content" id="step-3">
+                        <ul class="step-list">
+                            <li><strong>游戏循环</strong>：设计基于requestAnimationFrame的高效游戏循环。</li>
+                            <li><strong>对象模型</strong>：创建玩家、敌人、子弹等游戏对象的类和属性。</li>
+                            <li><strong>碰撞检测</strong>：设计高效的碰撞检测系统，处理游戏对象间的交互。</li>
+                            <li><strong>状态管理</strong>：实现游戏状态机，管理开始、进行中、暂停、结束等状态。</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="instructions">
+                        <h4><i class="fas fa-info-circle"></i> 游戏玩法说明</h4>
+                        <ul>
+                            <li>使用 <strong>A/D键</strong> 或 <strong>左右箭头键</strong> 控制飞船移动</li>
+                            <li>使用 <strong>空格键</strong> 或 <strong>鼠标点击</strong> 发射子弹</li>
+                            <li>消灭敌人获得分数，不同类型的敌人分值不同</li>
+                            <li>躲避敌人的攻击，被击中会损失生命值</li>
+                            <li>收集能量道具可以恢复生命或升级武器</li>
+                            <li>每通过一波敌人，难度会增加</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 技术实现要点 -->
+                <div class="card tech-panel">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-cogs"></i>
+                            <h2>技术实现要点</h2>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-tabs">
+                        <button class="tech-tab active" data-tech="canvas">Canvas绘图</button>
+                        <button class="tech-tab" data-tech="game-loop">游戏循环</button>
+                        <button class="tech-tab" data-tech="collision">碰撞检测</button>
+                        <button class="tech-tab" data-tech="performance">性能优化</button>
+                        <button class="tech-tab" data-tech="audio">音频处理</button>
+                    </div>
+                    
+                    <div class="tech-content active" id="tech-canvas">
+                        <div class="tech-item">
+                            <div class="tech-icon">
+                                <i class="fas fa-paint-brush"></i>
+                            </div>
+                            <div class="tech-details">
+                                <h4>Canvas 2D上下文</h4>
+                                <p>使用Canvas的2D渲染上下文绘制所有游戏元素，包括玩家、敌人、子弹、背景和特效。通过路径绘制、填充和描边方法创建复杂的图形。</p>
+                            </div>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-icon">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div class="tech-details">
+                                <h4>图层管理</h4>
+                                <p>通过控制绘制顺序实现图层效果，背景先绘制，游戏对象随后，UI和特效最后绘制。使用globalAlpha属性实现透明效果。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-content" id="tech-game-loop">
+                        <div class="tech-item">
+                            <div class="tech-icon">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="tech-details">
+                                <h4>requestAnimationFrame</h4>
+                                <p>使用浏览器的requestAnimationFrame API实现平滑的游戏循环，根据显示器的刷新率自动调整帧率，确保动画流畅。</p>
+                            </div>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="tech-details">
+                                <h4>增量时间</h4>
+                                <p>基于时间增量(delta time)更新游戏状态，确保在不同性能的设备上游戏速度一致，避免帧率依赖问题。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧游戏区域 -->
+            <div class="right-panel">
+                <div class="game-container">
+                    <canvas id="gameCanvas"></canvas>
+                    
+                    <!-- 游戏UI覆盖层 -->
+                    <div class="game-ui">
+                        <div class="game-stats">
+                            <div class="stat-box">
+                                <div class="stat-value" id="score">0</div>
+                                <div class="stat-label">得分</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="lives">3</div>
+                                <div class="stat-label">生命</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="level">1</div>
+                                <div class="stat-label">关卡</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="enemies">0</div>
+                                <div class="stat-label">消灭敌人</div>
+                            </div>
+                        </div>
+                        
+                        <div class="game-controls-bottom">
+                            <button class="game-btn" id="startBtn">
+                                <i class="fas fa-play"></i>
+                                <span>开始游戏</span>
+                            </button>
+                            <button class="game-btn secondary" id="pauseBtn">
+                                <i class="fas fa-pause"></i>
+                                <span>暂停</span>
+                            </button>
+                            <button class="game-btn secondary" id="soundBtn">
+                                <i class="fas fa-volume-up"></i>
+                                <span>音效: 开</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 游戏结束覆盖层 -->
+                    <div class="game-overlay" id="gameOverlay">
+                        <div class="overlay-content">
+                            <h2>游戏结束</h2>
+                            <p>你成功保卫了太空基地！</p>
+                            <div class="overlay-stats">
+                                <div class="overlay-stat">
+                                    <div class="overlay-stat-value" id="finalScore">0</div>
+                                    <div class="overlay-stat-label">最终得分</div>
+                                </div>
+                                <div class="overlay-stat">
+                                    <div class="overlay-stat-value" id="finalEnemies">0</div>
+                                    <div class="overlay-stat-label">消灭敌人</div>
+                                </div>
+                                <div class="overlay-stat">
+                                    <div class="overlay-stat-value" id="finalLevel">1</div>
+                                    <div class="overlay-stat-label">达到关卡</div>
+                                </div>
+                                <div class="overlay-stat">
+                                    <div class="overlay-stat-value" id="playTime">0</div>
+                                    <div class="overlay-stat-label">游戏时间(秒)</div>
+                                </div>
+                            </div>
+                            <button class="game-btn" id="restartBtn">
+                                <i class="fas fa-redo"></i>
+                                <span>重新开始</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 控制说明 -->
+                <div class="controls-info">
+                    <div class="control-item">
+                        <div class="key">A / ←</div>
+                        <span>向左移动</span>
+                    </div>
+                    <div class="control-item">
+                        <div class="key">D / →</div>
+                        <span>向右移动</span>
+                    </div>
+                    <div class="control-item">
+                        <div class="key">空格 / 点击</div>
+                        <span>发射子弹</span>
+                    </div>
+                    <div class="control-item">
+                        <div class="key">P</div>
+                        <span>暂停游戏</span>
+                    </div>
+                </div>
+                
+                <!-- 游戏状态信息 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-rocket"></i>
+                            <h2>游戏状态</h2>
+                        </div>
+                    </div>
+                    <div class="game-info">
+                        <p id="gameStatus">游戏准备中... 点击"开始游戏"按钮开始游戏。</p>
+                        <div class="progress-bar" style="margin-top: 15px; height: 10px; background: rgba(45,45,74,0.5); border-radius: 5px; overflow: hidden;">
+                            <div id="waveProgress" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary-color), var(--accent-color)); transition: width 0.5s ease;"></div>
+                        </div>
+                        <p style="margin-top: 10px; text-align: center; font-size: 0.9rem; color: var(--secondary-color);">
+                            下一波敌人: <span id="nextWave">5</span> 秒
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer>
+            <p>© 2023 网页游戏开发指南 | 本示例完全使用HTML5、CSS3和原生JavaScript实现，展示了现代网页游戏开发的核心技术。</p>
+        </footer>
+    </div>
+
+    <script>
+        // 游戏核心模块
+        const Game = {
+            // 游戏状态
+            state: 'ready', // ready, playing, paused, gameover
+            score: 0,
+            lives: 3,
+            level: 1,
+            enemiesDestroyed: 0,
+            waveEnemies: 5,
+            waveCount: 0,
+            gameTime: 0,
+            soundEnabled: true,
+            
+            // 游戏对象
+            player: null,
+            bullets: [],
+            enemies: [],
+            particles: [],
+            powerUps: [],
+            
+            // 游戏设置
+            settings: {
+                playerSpeed: 6,
+                bulletSpeed: 10,
+                enemySpawnRate: 120, // 帧数
+                waveDuration: 300, // 帧数 (约5秒)
+                maxEnemies: 15
+            },
+            
+            // 初始化
+            init() {
+                // 获取Canvas和上下文
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                // 初始化Canvas尺寸
+                this.resizeCanvas();
+                
+                // 初始化玩家
+                this.player = {
+                    x: this.canvas.width / 2 - 25,
+                    y: this.canvas.height - 80,
+                    width: 50,
+                    height: 60,
+                    speed: this.settings.playerSpeed,
+                    color: '#6c5ce7',
+                    lastShot: 0,
+                    shotDelay: 15, // 帧数
+                    weaponLevel: 1
+                };
+                
+                // 初始化游戏状态显示
+                this.updateUI();
+                
+                // 绑定事件
+                this.bindEvents();
+                
+                // 绘制初始屏幕
+                this.drawTitleScreen();
+                
+                // 开始游戏循环
+                this.lastTime = 0;
+                this.gameLoop();
+            },
+            
+            // 调整Canvas尺寸
+            resizeCanvas() {
+                const container = this.canvas.parentElement;
+                this.canvas.width = container.clientWidth;
+                this.canvas.height = container.clientHeight;
+            },
+            
+            // 绑定事件
+            bindEvents() {
+                // 窗口大小改变
+                window.addEventListener('resize', () => {
+                    this.resizeCanvas();
+                    if (this.state === 'ready') {
+                        this.drawTitleScreen();
+                    }
+                });
+                
+                // 键盘事件
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'KeyP' || e.code === 'Escape') {
+                        this.togglePause();
+                    }
+                    
+                    if (this.state === 'playing') {
+                        if (e.code === 'Space') {
+                            this.shoot();
+                        }
+                    }
+                });
+                
+                // 鼠标事件
+                this.canvas.addEventListener('click', (e) => {
+                    if (this.state === 'playing') {
+                        this.shoot();
+                    } else if (this.state === 'ready') {
+                        this.startGame();
+                    }
+                });
+                
+                // 控制按钮
+                document.getElementById('startBtn').addEventListener('click', () => {
+                    if (this.state === 'ready' || this.state === 'gameover') {
+                        this.startGame();
+                    }
+                });
+                
+                document.getElementById('pauseBtn').addEventListener('click', () => {
+                    this.togglePause();
+                });
+                
+                document.getElementById('restartBtn').addEventListener('click', () => {
+                    this.startGame();
+                });
+                
+                document.getElementById('soundBtn').addEventListener('click', () => {
+                    this.toggleSound();
+                });
+                
+                // 步骤导航
+                document.querySelectorAll('.step-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const step = btn.getAttribute('data-step');
+                        this.showStep(step);
+                    });
+                });
+                
+                // 技术标签页
+                document.querySelectorAll('.tech-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const tech = tab.getAttribute('data-tech');
+                        this.showTechTab(tech);
+                    });
+                });
+            },
+            
+            // 显示步骤内容
+            showStep(step) {
+                // 移除所有active类
+                document.querySelectorAll('.step-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                document.querySelectorAll('.step-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // 激活当前步骤
+                document.querySelector(`.step-btn[data-step="${step}"]`).classList.add('active');
+                document.getElementById(`step-${step}`).classList.add('active');
+            },
+            
+            // 显示技术标签页
+            showTechTab(tech) {
+                // 移除所有active类
+                document.querySelectorAll('.tech-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                document.querySelectorAll('.tech-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // 激活当前标签页
+                document.querySelector(`.tech-tab[data-tech="${tech}"]`).classList.add('active');
+                document.getElementById(`tech-${tech}`).classList.add('active');
+            },
+            
+            // 开始游戏
+            startGame() {
+                // 重置游戏状态
+                this.state = 'playing';
+                this.score = 0;
+                this.lives = 3;
+                this.level = 1;
+                this.enemiesDestroyed = 0;
+                this.waveCount = 0;
+                this.gameTime = 0;
+                this.waveEnemies = 5;
+                
+                // 清空游戏对象
+                this.bullets = [];
+                this.enemies = [];
+                this.particles = [];
+                this.powerUps = [];
+                
+                // 重置玩家
+                this.player.x = this.canvas.width / 2 - 25;
+                this.player.y = this.canvas.height - 80;
+                this.player.weaponLevel = 1;
+                
+                // 隐藏游戏结束覆盖层
+                document.getElementById('gameOverlay').style.display = 'none';
+                
+                // 更新UI
+                this.updateUI();
+                document.getElementById('gameStatus').textContent = '游戏进行中... 消灭所有敌人！';
+                
+                // 更新按钮文本
+                document.getElementById('startBtn').innerHTML = '<i class="fas fa-play"></i><span>游戏中</span>';
+            },
+            
+            // 切换暂停状态
+            togglePause() {
+                if (this.state === 'playing') {
+                    this.state = 'paused';
+                    document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-play"></i><span>继续</span>';
+                    document.getElementById('gameStatus').textContent = '游戏已暂停';
+                } else if (this.state === 'paused') {
+                    this.state = 'playing';
+                    document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-pause"></i><span>暂停</span>';
+                    document.getElementById('gameStatus').textContent = '游戏进行中...';
+                }
+            },
+            
+            // 切换音效
+            toggleSound() {
+                this.soundEnabled = !this.soundEnabled;
+                const soundBtn = document.getElementById('soundBtn');
+                if (this.soundEnabled) {
+                    soundBtn.innerHTML = '<i class="fas fa-volume-up"></i><span>音效: 开</span>';
+                } else {
+                    soundBtn.innerHTML = '<i class="fas fa-volume-mute"></i><span>音效: 关</span>';
+                }
+            },
+            
+            // 射击
+            shoot() {
+                const now = this.gameTime;
+                if (now - this.player.lastShot >= this.player.shotDelay) {
+                    this.player.lastShot = now;
+                    
+                    // 根据武器等级创建子弹
+                    if (this.player.weaponLevel === 1) {
+                        // 单发子弹
+                        this.bullets.push({
+                            x: this.player.x + this.player.width / 2 - 3,
+                            y: this.player.y,
+                            width: 6,
+                            height: 15,
+                            speed: this.settings.bulletSpeed,
+                            color: '#00cec9'
+                        });
+                    } else if (this.player.weaponLevel === 2) {
+                        // 双发子弹
+                        this.bullets.push({
+                            x: this.player.x + this.player.width / 4 - 2,
+                            y: this.player.y,
+                            width: 5,
+                            height: 15,
+                            speed: this.settings.bulletSpeed,
+                            color: '#00cec9'
+                        });
+                        
+                        this.bullets.push({
+                            x: this.player.x + 3 * this.player.width / 4 - 2,
+                            y: this.player.y,
+                            width: 5,
+                            height: 15,
+                            speed: this.settings.bulletSpeed,
+                            color: '#00cec9'
+                        });
+                    } else if (this.player.weaponLevel >= 3) {
+                        // 三发子弹
+                        this.bullets.push({
+                            x: this.player.x + this.player.width / 2 - 2,
+                            y: this.player.y,
+                            width: 5,
+                            height: 15,
+                            speed: this.settings.bulletSpeed,
+                            color: '#00cec9'
+                        });
+                        
+                        this.bullets.push({
+                            x: this.player.x + this.player.width / 4 - 2,
+                            y: this.player.y + 10,
+                            width: 5,
+                            height: 15,
+                            speed: this.settings.bulletSpeed,
+                            color: '#00cec9',
+                            angle: -0.1
+                        });
+                        
+                        this.bullets.push({
+                            x: this.player.x + 3 * this.player.width / 4 - 2,
+                            y: this.player.y + 10,
+                            width: 5,
+                            height: 15,
+                            speed: this.settings.bulletSpeed,
+                            color: '#00cec9',
+                            angle: 0.1
+                        });
+                    }
+                    
+                    // 音效
+                    if (this.soundEnabled) {
+                        // 在实际游戏中这里会播放音效
+                        console.log("射击音效");
+                    }
+                }
+            },
+            
+            // 生成敌人
+            spawnEnemy() {
+                if (this.enemies.length >= this.settings.maxEnemies) return;
+                
+                const type = Math.random() < 0.7 ? 'normal' : Math.random() < 0.8 ? 'fast' : 'tank';
+                let size, speed, health, color;
+                
+                switch(type) {
+                    case 'normal':
+                        size = 30;
+                        speed = 2 + this.level * 0.2;
+                        health = 1;
+                        color = '#a29bfe';
+                        break;
+                    case 'fast':
+                        size = 22;
+                        speed = 3.5 + this.level * 0.2;
+                        health = 1;
+                        color = '#55efc4';
+                        break;
+                    case 'tank':
+                        size = 45;
+                        speed = 1 + this.level * 0.1;
+                        health = 3;
+                        color = '#ff7675';
+                        break;
+                }
+                
+                this.enemies.push({
+                    x: Math.random() * (this.canvas.width - size),
+                    y: -size,
+                    width: size,
+                    height: size,
+                    speed: speed,
+                    health: health,
+                    maxHealth: health,
+                    color: color,
+                    type: type
+                });
+            },
+            
+            // 生成粒子效果
+            createParticles(x, y, color, count) {
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: x,
+                        y: y,
+                        vx: (Math.random() - 0.5) * 8,
+                        vy: (Math.random() - 0.5) * 8,
+                        life: 30,
+                        color: color,
+                        size: Math.random() * 4 + 2
+                    });
+                }
+            },
+            
+            // 游戏结束
+            gameOver() {
+                this.state = 'gameover';
+                
+                // 显示游戏结束覆盖层
+                const overlay = document.getElementById('gameOverlay');
+                overlay.style.display = 'flex';
+                
+                // 更新最终统计数据
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('finalEnemies').textContent = this.enemiesDestroyed;
+                document.getElementById('finalLevel').textContent = this.level;
+                document.getElementById('playTime').textContent = Math.floor(this.gameTime / 60);
+                
+                // 更新按钮文本
+                document.getElementById('startBtn').innerHTML = '<i class="fas fa-play"></i><span>重新开始</span>';
+            },
+            
+            // 更新UI
+            updateUI() {
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('lives').textContent = this.lives;
+                document.getElementById('level').textContent = this.level;
+                document.getElementById('enemies').textContent = this.enemiesDestroyed;
+                
+                // 更新波次进度
+                const waveProgress = (this.gameTime % this.settings.waveDuration) / this.settings.waveDuration * 100;
+                document.getElementById('waveProgress').style.width = `${waveProgress}%`;
+                
+                const nextWave = Math.ceil((this.settings.waveDuration - (this.gameTime % this.settings.waveDuration)) / 60);
+                document.getElementById('nextWave').textContent = nextWave;
+            },
+            
+            // 绘制开始屏幕
+            drawTitleScreen() {
+                // 清空画布
+                this.ctx.fillStyle = '#0a0a1a';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // 绘制星空背景
+                this.drawStars();
+                
+                // 绘制标题
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.font = 'bold 48px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText('星空防御战', this.canvas.width / 2, this.canvas.height / 2 - 60);
+                
+                // 绘制副标题
+                this.ctx.fillStyle = '#a29bfe';
+                this.ctx.font = '24px Arial';
+                this.ctx.fillText('网页游戏开发示例', this.canvas.width / 2, this.canvas.height / 2);
+                
+                // 绘制提示
+                this.ctx.fillStyle = '#55efc4';
+                this.ctx.font = '20px Arial';
+                this.ctx.fillText('点击屏幕或"开始游戏"按钮开始', this.canvas.width / 2, this.canvas.height / 2 + 60);
+                
+                // 绘制玩家飞船
+                this.drawPlayer(this.canvas.width / 2 - 25, this.canvas.height / 2 + 120, 1.5);
+            },
+            
+            // 绘制玩家飞船
+            drawPlayer(x, y, scale = 1) {
+                const width = this.player.width * scale;
+                const height = this.player.height * scale;
+                
+                this.ctx.save();
+                this.ctx.translate(x, y);
+                
+                // 飞船主体
+                this.ctx.fillStyle = this.player.color;
+                this.ctx.beginPath();
+                this.ctx.moveTo(width/2, 0);
+                this.ctx.lineTo(width, height);
+                this.ctx.lineTo(0, height);
+                this.ctx.closePath();
+                this.ctx.fill();
+                
+                // 飞船细节
+                this.ctx.fillStyle = '#a29bfe';
+                this.ctx.fillRect(width/4, height/3, width/2, height/3);
+                
+                // 推进器火焰
+                this.ctx.fillStyle = '#ff7675';
+                this.ctx.beginPath();
+                this.ctx.moveTo(width/3, height);
+                this.ctx.lineTo(width/2, height + 15 * scale);
+                this.ctx.lineTo(2*width/3, height);
+                this.ctx.closePath();
+                this.ctx.fill();
+                
+                this.ctx.restore();
+            },
+            
+            // 绘制星空背景
+            drawStars() {
+                this.ctx.fillStyle = '#ffffff';
+                for (let i = 0; i < 200; i++) {
+                    const x = (i * 17) % this.canvas.width;
+                    const y = (i * 11) % this.canvas.height;
+                    const size = Math.random() * 2 + 0.5;
+                    const alpha = Math.random() * 0.8 + 0.2;
+                    
+                    this.ctx.globalAlpha = alpha;
+                    this.ctx.beginPath();
+                    this.ctx.arc(x, y, size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+                this.ctx.globalAlpha = 1.0;
+            },
+            
+            // 游戏主循环
+            gameLoop(timestamp) {
+                // 计算时间增量
+                const deltaTime = timestamp - this.lastTime || 0;
+                this.lastTime = timestamp;
+                
+                // 清空画布
+                this.ctx.fillStyle = '#0a0a1a';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // 绘制背景
+                this.drawStars();
+                
+                // 根据游戏状态更新
+                if (this.state === 'playing') {
+                    // 更新游戏时间
+                    this.gameTime++;
+                    
+                    // 处理玩家输入
+                    this.handleInput();
+                    
+                    // 生成敌人
+                    if (this.gameTime % this.settings.enemySpawnRate === 0 && 
+                        this.enemies.length < this.waveEnemies) {
+                        this.spawnEnemy();
+                    }
+                    
+                    // 更新游戏对象
+                    this.updatePlayer();
+                    this.updateBullets();
+                    this.updateEnemies();
+                    this.updateParticles();
+                    
+                    // 检测碰撞
+                    this.checkCollisions();
+                    
+                    // 检查波次完成
+                    if (this.gameTime % this.settings.waveDuration === 0) {
+                        this.nextWave();
+                    }
+                    
+                    // 更新UI
+                    this.updateUI();
+                }
+                
+                // 绘制游戏对象
+                this.drawPlayer(this.player.x, this.player.y);
+                this.drawBullets();
+                this.drawEnemies();
+                this.drawParticles();
+                
+                // 如果游戏结束，显示游戏结束界面
+                if (this.state === 'gameover') {
+                    // 游戏结束界面已经在gameOver()函数中显示
+                }
+                
+                // 如果游戏准备中，绘制开始屏幕
+                if (this.state === 'ready') {
+                    this.drawTitleScreen();
+                }
+                
+                // 继续游戏循环
+                requestAnimationFrame((time) => this.gameLoop(time));
+            },
+            
+            // 处理输入
+            handleInput() {
+                // 键盘控制
+                if (keys.ArrowLeft || keys.KeyA) {
+                    this.player.x -= this.player.speed;
+                }
+                
+                if (keys.ArrowRight || keys.KeyD) {
+                    this.player.x += this.player.speed;
+                }
+                
+                // 确保玩家在Canvas边界内
+                if (this.player.x < 0) this.player.x = 0;
+                if (this.player.x + this.player.width > this.canvas.width) {
+                    this.player.x = this.canvas.width - this.player.width;
+                }
+            },
+            
+            // 更新玩家
+            updatePlayer() {
+                // 玩家移动在handleInput中处理
+            },
+            
+            // 更新子弹
+            updateBullets() {
+                for (let i = this.bullets.length - 1; i >= 0; i--) {
+                    const bullet = this.bullets[i];
+                    
+                    // 更新位置
+                    bullet.y -= bullet.speed;
+                    
+                    // 如果有角度，应用角度偏移
+                    if (bullet.angle) {
+                        bullet.x += bullet.angle * 3;
+                    }
+                    
+                    // 移除超出屏幕的子弹
+                    if (bullet.y + bullet.height < 0 || 
+                        bullet.x < 0 || 
+                        bullet.x > this.canvas.width) {
+                        this.bullets.splice(i, 1);
+                    }
+                }
+            },
+            
+            // 绘制子弹
+            drawBullets() {
+                for (const bullet of this.bullets) {
+                    this.ctx.fillStyle = bullet.color;
+                    this.ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+                    
+                    // 子弹发光效果
+                    this.ctx.shadowColor = bullet.color;
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+                    this.ctx.shadowBlur = 0;
+                }
+            },
+            
+            // 更新敌人
+            updateEnemies() {
+                for (let i = this.enemies.length - 1; i >= 0; i--) {
+                    const enemy = this.enemies[i];
+                    
+                    // 更新位置
+                    enemy.y += enemy.speed;
+                    
+                    // 移除超出屏幕的敌人
+                    if (enemy.y > this.canvas.height) {
+                        this.enemies.splice(i, 1);
+                        
+                        // 玩家失去生命
+                        if (this.state === 'playing') {
+                            this.lives--;
+                            this.updateUI();
+                            
+                            if (this.lives <= 0) {
+                                this.gameOver();
+                            }
+                        }
+                    }
+                }
+            },
+            
+            // 绘制敌人
+            drawEnemies() {
+                for (const enemy of this.enemies) {
+                    // 绘制敌人主体
+                    this.ctx.fillStyle = enemy.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(
+                        enemy.x + enemy.width/2,
+                        enemy.y + enemy.height/2,
+                        enemy.width/2,
+                        0,
+                        Math.PI * 2
+                    );
+                    this.ctx.fill();
+                    
+                    // 绘制敌人细节
+                    this.ctx.fillStyle = '#000033';
+                    this.ctx.beginPath();
+                    this.ctx.arc(
+                        enemy.x + enemy.width/2,
+                        enemy.y + enemy.height/2,
+                        enemy.width/4,
+                        0,
+                        Math.PI * 2
+                    );
+                    this.ctx.fill();
+                    
+                    // 绘制敌人生命条（如果生命值大于1）
+                    if (enemy.maxHealth > 1) {
+                        const healthPercent = enemy.health / enemy.maxHealth;
+                        this.ctx.fillStyle = '#ff0000';
+                        this.ctx.fillRect(enemy.x, enemy.y - 10, enemy.width, 5);
+                        this.ctx.fillStyle = '#00ff00';
+                        this.ctx.fillRect(enemy.x, enemy.y - 10, enemy.width * healthPercent, 5);
+                    }
+                }
+            },
+            
+            // 更新粒子
+            updateParticles() {
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const particle = this.particles[i];
+                    
+                    // 更新位置
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    particle.life--;
+                    
+                    // 移除生命结束的粒子
+                    if (particle.life <= 0) {
+                        this.particles.splice(i, 1);
+                    }
+                }
+            },
+            
+            // 绘制粒子
+            drawParticles() {
+                for (const particle of this.particles) {
+                    this.ctx.globalAlpha = particle.life / 30;
+                    this.ctx.fillStyle = particle.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+                this.ctx.globalAlpha = 1.0;
+            },
+            
+            // 检测碰撞
+            checkCollisions() {
+                // 子弹与敌人碰撞
+                for (let i = this.bullets.length - 1; i >= 0; i--) {
+                    const bullet = this.bullets[i];
+                    
+                    for (let j = this.enemies.length - 1; j >= 0; j--) {
+                        const enemy = this.enemies[j];
+                        
+                        // 简单的矩形碰撞检测
+                        if (bullet.x < enemy.x + enemy.width &&
+                            bullet.x + bullet.width > enemy.x &&
+                            bullet.y < enemy.y + enemy.height &&
+                            bullet.y + bullet.height > enemy.y) {
+                            
+                            // 击中敌人
+                            this.bullets.splice(i, 1);
+                            enemy.health--;
+                            
+                            // 创建击中效果
+                            this.createParticles(
+                                enemy.x + enemy.width/2,
+                                enemy.y + enemy.height/2,
+                                enemy.color,
+                                5
+                            );
+                            
+                            // 如果敌人生命值耗尽
+                            if (enemy.health <= 0) {
+                                this.enemies.splice(j, 1);
+                                
+                                // 创建爆炸效果
+                                this.createParticles(
+                                    enemy.x + enemy.width/2,
+                                    enemy.y + enemy.height/2,
+                                    '#ffaa00',
+                                    15
+                                );
+                                
+                                // 更新分数
+                                let points = 100;
+                                if (enemy.type === 'fast') points = 150;
+                                if (enemy.type === 'tank') points = 250;
+                                
+                                this.score += points;
+                                this.enemiesDestroyed++;
+                                
+                                // 随机生成能量道具
+                                if (Math.random() < 0.1) {
+                                    this.powerUps.push({
+                                        x: enemy.x + enemy.width/2 - 10,
+                                        y: enemy.y + enemy.height/2,
+                                        width: 20,
+                                        height: 20,
+                                        type: Math.random() < 0.5 ? 'health' : 'weapon',
+                                        color: Math.random() < 0.5 ? '#55efc4' : '#6c5ce7'
+                                    });
+                                }
+                                
+                                // 检查是否消灭了所有敌人
+                                if (this.enemies.length === 0 && this.enemiesDestroyed >= this.waveEnemies) {
+                                    // 波次完成奖励
+                                    this.score += 500;
+                                    this.updateUI();
+                                }
+                            }
+                            
+                            break;
+                        }
+                    }
+                }
+                
+                // 玩家与敌人碰撞
+                for (let i = this.enemies.length - 1; i >= 0; i--) {
+                    const enemy = this.enemies[i];
+                    
+                    if (this.player.x < enemy.x + enemy.width &&
+                        this.player.x + this.player.width > enemy.x &&
+                        this.player.y < enemy.y + enemy.height &&
+                        this.player.y + this.player.height > enemy.y) {
+                        
+                        // 碰撞发生
+                        this.enemies.splice(i, 1);
+                        this.createParticles(
+                            enemy.x + enemy.width/2,
+                            enemy.y + enemy.height/2,
+                            '#ff5555',
+                            20
+                        );
+                        
+                        // 玩家失去生命
+                        this.lives--;
+                        this.updateUI();
+                        
+                        if (this.lives <= 0) {
+                            this.gameOver();
+                        }
+                        
+                        break;
+                    }
+                }
+                
+                // 玩家与能量道具碰撞
+                for (let i = this.powerUps.length - 1; i >= 0; i--) {
+                    const powerUp = this.powerUps[i];
+                    
+                    if (this.player.x < powerUp.x + powerUp.width &&
+                        this.player.x + this.player.width > powerUp.x &&
+                        this.player.y < powerUp.y + powerUp.height &&
+                        this.player.y + this.player.height > powerUp.y) {
+                        
+                        // 收集能量道具
+                        this.powerUps.splice(i, 1);
+                        
+                        if (powerUp.type === 'health') {
+                            this.lives = Math.min(5, this.lives + 1);
+                            this.createParticles(
+                                powerUp.x + powerUp.width/2,
+                                powerUp.y + powerUp.height/2,
+                                '#55efc4',
+                                10
+                            );
+                        } else if (powerUp.type === 'weapon') {
+                            this.player.weaponLevel = Math.min(5, this.player.weaponLevel + 1);
+                            this.createParticles(
+                                powerUp.x + powerUp.width/2,
+                                powerUp.y + powerUp.height/2,
+                                '#6c5ce7',
+                                10
+                            );
+                        }
+                        
+                        this.updateUI();
+                        break;
+                    }
+                }
+            },
+            
+            // 下一波敌人
+            nextWave() {
+                this.waveCount++;
+                this.level = Math.floor(this.waveCount / 3) + 1;
+                
+                // 增加敌人数量
+                this.waveEnemies = Math.min(20, 5 + this.waveCount * 2);
+                
+                // 更新游戏状态信息
+                document.getElementById('gameStatus').textContent = `第 ${this.waveCount + 1} 波敌人！等级 ${this.level}`;
+                
+                // 增加分数奖励
+                this.score += 200 * this.level;
+                this.updateUI();
+            }
+        };
+        
+        // 键盘状态
+        const keys = {
+            ArrowLeft: false,
+            ArrowRight: false,
+            KeyA: false,
+            KeyD: false,
+            Space: false
+        };
+        
+        // 键盘事件监听
+        document.addEventListener('keydown', (e) => {
+            if (keys.hasOwnProperty(e.code)) {
+                keys[e.code] = true;
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (keys.hasOwnProperty(e.code)) {
+                keys[e.code] = false;
+            }
+        });
+        
+        // 页面加载完成后初始化游戏
+        window.addEventListener('load', () => {
+            Game.init();
+        });
+    </script>
+</body>
+</html>
